@@ -1,4 +1,4 @@
-import { App as BoltApp, AppOptions } from "@slack/bolt";
+import { App, AppOptions } from "./slack";
 import apod from "./scripts/apod";
 import dns from "./scripts/dns";
 import faiz from "./scripts/faiz";
@@ -31,14 +31,11 @@ const scripts: any[] = [
   yakitori,
 ];
 
-class App extends BoltApp {
-  constructor(options: AppOptions) {
-    super(options);
-    scripts.forEach((script) => {
-      if (Array.isArray(script)) return this.message(...script);
-      if (script instanceof Function) return script(this);
-    });
-  }
-}
-
-export default App;
+export const createApp = (options: AppOptions) => {
+  const app = new App(options);
+  scripts.forEach((script) => {
+    if (Array.isArray(script)) return app.message(...(script as [any, any]));
+    if (script instanceof Function) return script(app);
+  });
+  return app;
+};

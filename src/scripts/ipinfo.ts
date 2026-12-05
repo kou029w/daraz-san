@@ -4,7 +4,7 @@ export default [
     const ip = context.matches[0];
     const url = `https://ipinfo.io/${ip}`;
     const options = {
-      timeout: 2000,
+      signal: AbortSignal.timeout(2000),
       headers: { Accept: "application/json" },
     };
     const response = await fetch(url, options);

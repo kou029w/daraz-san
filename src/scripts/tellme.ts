@@ -1,4 +1,4 @@
-import { directMention } from "@slack/bolt";
+import { directMention } from "../slack";
 import tellme from "./utils/tellme";
 import nyanco from "./utils/nyanco";
 

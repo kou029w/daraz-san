@@ -1,4 +1,4 @@
-import { directMention } from "@slack/bolt";
+import { directMention } from "../slack";
 
 export default [
   directMention,
