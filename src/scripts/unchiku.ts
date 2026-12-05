@@ -19,7 +19,7 @@ export default [
         .filter((t: any) => !/[、・…]/.test(t));
       const word = random(words);
       const ans = await tellme(word);
-      if (/^(|…|しらないにゃーん)$/.test(ans)) {
+      if (!ans || /^(…|しらないにゃーん)$/.test(ans)) {
         throw new Error(`don't know ${word} : ${ans}`);
       }
       return say(`:nya-n: < 【う・ん・ち・く】${ans}`);

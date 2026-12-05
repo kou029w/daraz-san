@@ -1,4 +1,5 @@
-import kuromoji, { Tokenizer, IpadicFeatures } from "kuromoji";
+import kuromoji from "kuromoji";
+import type { Tokenizer, IpadicFeatures } from "kuromoji";
 import path from "node:path";
 
 const dicPath = path.resolve(require.resolve("kuromoji"), "../../dict");

@@ -1,5 +1,5 @@
 {
   "functions": {
-    "api/slack/events.ts": { "includeFiles": "{dist,node_modules/kuromoji}/**" }
+    "api/slack/events.ts": { "includeFiles": "node_modules/kuromoji/**" }
   }
 }
