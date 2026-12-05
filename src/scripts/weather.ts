@@ -24,9 +24,9 @@ const toParts = (date: Date) =>
 export default [
   /天気/,
   async ({ say }: any) => {
-    // 5分前の時刻を5分単位に丸める
+    // 直近の画像はまだ公開されていないことがあるので、5分以上前の5分単位の時刻にする
     const target = new Date(
-      Math.round((Date.now() - interval) / interval) * interval
+      Math.floor((Date.now() - interval) / interval) * interval
     );
     const t = toParts(target);
     const imgURL = `https://static.tenki.jp/static-images/radar/${t.year}/${t.month}/${t.day}/${t.hour}/${t.minute}/${t.second}/pref-${prefNumber}-large.jpg`;
