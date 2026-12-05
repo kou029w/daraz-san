@@ -1,6 +1,12 @@
-import getVideoId from "get-video-id";
-
 const API_KEY = "Q8mtkFkP4Zru4mlDd812iw2vcQwx5B0qIsUKsxit";
+
+// YouTube の埋め込み URL を視聴ページの URL に変換する
+const toWatchURL = (src: string) => {
+  const url = URL.parse(src);
+  const id = url?.pathname.match(/^\/embed\/([^/]+)/)?.[1];
+  if (!url?.hostname.endsWith("youtube.com") || !id) return src;
+  return `https://www.youtube.com/watch?v=${id}`;
+};
 
 export default [
   /apod|galaxy|spa+ce|宇宙|コスモ|銀河/i,
@@ -12,10 +18,7 @@ export default [
       return say("APODの画像が取れなかったにゃーん");
     }
     const dict = await response.json();
-    const url =
-      dict.media_type === "video"
-        ? `https://www.youtube.com/watch?v=${getVideoId(dict.url).id}`
-        : dict.url;
+    const url = toWatchURL(dict.url);
     return say(`宇宙って良いにゃーん\n${dict.title}\n${url}`);
   },
 ];

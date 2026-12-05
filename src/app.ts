@@ -1,6 +1,6 @@
 import { App as BoltApp, AppOptions } from "@slack/bolt";
 import path from "node:path";
-import { globSync } from "glob";
+import { globSync } from "node:fs";
 
 const scriptsPattern = path.join(__dirname, "scripts/*.js");
 const scripts = globSync(scriptsPattern)
