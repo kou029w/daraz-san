@@ -1,24 +1,17 @@
-const API_KEY = "Q8mtkFkP4Zru4mlDd812iw2vcQwx5B0qIsUKsxit";
-
-// YouTube の埋め込み URL を視聴ページの URL に変換する
-const toWatchURL = (src: string) => {
-  const url = URL.parse(src);
-  const id = url?.pathname.match(/^\/embed\/([^/]+)/)?.[1];
-  if (!url?.hostname.endsWith("youtube.com") || !id) return src;
-  return `https://www.youtube.com/watch?v=${id}`;
-};
+// https://api.nasa.gov/assets/files/apod/APOD-APIs-and-RSS-info.pdf
+const API_URL = "https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1";
 
 export default [
   /apod|galaxy|spa+ce|宇宙|コスモ|銀河/i,
   async ({ say }: any) => {
-    const response = await fetch(
-      `https://api.nasa.gov/planetary/apod?api_key=${API_KEY}`
-    );
-    if (!response.ok) {
+    const response = await fetch(API_URL);
+    const [apod] = response.ok ? await response.json() : [];
+    if (!apod) {
       return say("APODの画像が取れなかったにゃーん");
     }
-    const dict = await response.json();
-    const url = toWatchURL(dict.url);
-    return say(`宇宙って良いにゃーん\n${dict.title}\n${url}`);
+    // 動画の回の hdurl はサムネイルなので APOD のページを貼る
+    const url =
+      apod.media_type === "image" && apod.hdurl ? apod.hdurl : apod.permalink;
+    return say(`宇宙って良いにゃーん\n${apod.title}\n${url}`);
   },
 ];
