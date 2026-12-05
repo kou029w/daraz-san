@@ -24,7 +24,6 @@ const toParts = (date: Date) =>
 export default [
   /天気/,
   async ({ say }: any) => {
-    // 直近の画像はまだ公開されていないことがあるので、5分以上前の5分単位の時刻にする
     const target = new Date(
       Math.floor((Date.now() - interval) / interval) * interval
     );
