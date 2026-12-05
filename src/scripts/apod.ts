@@ -14,7 +14,7 @@ export default [
     const dict = await response.json();
     const url =
       dict.media_type === "video"
-        ? `https://www.youtube.com/watch?v=${getVideoId(dict.url)}`
+        ? `https://www.youtube.com/watch?v=${getVideoId(dict.url).id}`
         : dict.url;
     return say(`宇宙って良いにゃーん\n${dict.title}\n${url}`);
   },

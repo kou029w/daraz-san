@@ -11,7 +11,7 @@ import random from "./utils/random";
 //   選べ <word1> <word2> ... <wordN> - どれか選ぶにゃん、 word の区切りは空白あるいはカンマにゃん。
 
 export default [
-  directMention(),
+  directMention,
   /(choice|random|えらべ|選べ) +(.*)/,
   ({ context, say }: any) => {
     const words = [

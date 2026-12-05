@@ -1,12 +1,9 @@
 import { App as BoltApp, AppOptions } from "@slack/bolt";
 import path from "node:path";
-import glob from "glob";
-// TODO: Node.js v18+ ならば不要
-import "cross-fetch/polyfill";
+import { globSync } from "glob";
 
 const scriptsPattern = path.join(__dirname, "scripts/*.js");
-const scripts = glob
-  .sync(scriptsPattern)
+const scripts = globSync(scriptsPattern)
   .map(require)
   .map((m) => m.default ?? m);
 

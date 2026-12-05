@@ -9,7 +9,7 @@ import nyanco from "./utils/nyanco";
 //   tell me <phrase> - <phrase> について教えてあげよう、妖怪ウィキウィキペディアは使ってないよ！
 
 export default [
-  directMention(),
+  directMention,
   /tell( ?me)? (.*)/i,
   async ({ context, say }: any) => {
     const ans = await tellme(context.matches[2]);

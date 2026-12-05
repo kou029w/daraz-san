@@ -9,7 +9,7 @@ import nyanco from "./utils/nyanco";
 //   morpheme <phrase> - <phrase> を形態素解析器にかけるにゃーん
 
 export default [
-  directMention(),
+  directMention,
   /morpheme (.*)/i,
   async ({ context, say }: any) => {
     try {

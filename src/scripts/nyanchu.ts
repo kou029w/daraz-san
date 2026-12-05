@@ -1,7 +1,7 @@
 import { directMention } from "@slack/bolt";
 
 export default [
-  directMention(),
+  directMention,
   /(ニャンちゅう) +(.*)/,
   ({ context, say }: any) => {
     const oon = context.matches[2].split("").map((c: any) => `${c}゛`);

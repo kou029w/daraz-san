@@ -8,7 +8,7 @@ import nyanco from "./utils/nyanco";
 //   json <jsonstring> - あなたの JSON をぷりちーにするにゃん
 
 export default [
-  directMention(),
+  directMention,
   /json +(.*)/i,
   ({ context, say }: any) => {
     try {

@@ -1,5 +1,5 @@
 import { subMinutes, roundToNearestMinutes } from "date-fns";
-import { format, utcToZonedTime } from "date-fns-tz";
+import { format, toZonedTime } from "date-fns-tz";
 import nyanco from "./utils/nyanco";
 
 const timeZone = "Asia/Tokyo";
@@ -15,7 +15,7 @@ const imgURL = (target: any) =>
 export default [
   /天気/,
   async ({ say }: any) => {
-    const target = utcToZonedTime(
+    const target = toZonedTime(
       roundToNearestMinutes(subMinutes(new Date(), 5), {
         nearestTo: 5,
       }),
