@@ -1,6 +1,5 @@
 {
   "functions": {
-    "api/slack/events.ts": { "includeFiles": "node_modules/kuromoji/**" },
-    "api/glob-test.ts": { "includeFiles": "{src/**,node_modules/kuromoji/**}" }
+    "api/slack/events.ts": { "includeFiles": "{src/**,node_modules/kuromoji/**}" }
   }
 }

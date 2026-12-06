@@ -5,4 +5,4 @@ const app = createApp({
   signingSecret: process.env.SLACK_SIGNING_SECRET,
 });
 
-export const POST = (request: Request) => app.handle(request);
+export const POST = async (request: Request) => (await app).handle(request);

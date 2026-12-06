@@ -1,41 +1,17 @@
+import { glob } from "node:fs/promises";
+import path from "node:path";
 import { App, AppOptions } from "./slack";
-import apod from "./scripts/apod";
-import dns from "./scripts/dns";
-import faiz from "./scripts/faiz";
-import goku from "./scripts/goku";
-import ipinfo from "./scripts/ipinfo";
-import json from "./scripts/json";
-import morpheme from "./scripts/morpheme";
-import nurupo from "./scripts/nurupo";
-import nyanchu from "./scripts/nyanchu";
-import random from "./scripts/random";
-import tellme from "./scripts/tellme";
-import unchiku from "./scripts/unchiku";
-import weather from "./scripts/weather";
-import yakitori from "./scripts/yakitori";
 
-const scripts: any[] = [
-  apod,
-  dns,
-  faiz,
-  goku,
-  ipinfo,
-  json,
-  morpheme,
-  nurupo,
-  nyanchu,
-  random,
-  tellme,
-  unchiku,
-  weather,
-  yakitori,
-];
+const scriptsDir = path.join(__dirname, "scripts");
 
-export const createApp = (options: AppOptions) => {
+export const createApp = async (options: AppOptions) => {
   const app = new App(options);
-  scripts.forEach((script) => {
-    if (Array.isArray(script)) return app.message(...(script as [any, any]));
-    if (script instanceof Function) return script(app);
-  });
+  const files: string[] = [];
+  for await (const file of glob(`*${path.extname(__filename)}`, { cwd: scriptsDir })) files.push(file);
+  for (const file of files.sort()) {
+    const { default: script } = await import(path.join(scriptsDir, file));
+    if (Array.isArray(script)) app.message(...(script as [any, any]));
+    else if (script instanceof Function) script(app);
+  }
   return app;
 };

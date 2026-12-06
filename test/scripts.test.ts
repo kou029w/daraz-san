@@ -19,7 +19,7 @@ spyOn(globalThis, "fetch").mockImplementation((async (input: any, init?: any) =>
 }) as typeof fetch);
 spyOn(Math, "random").mockReturnValue(0);
 
-const app = createApp({ token: "xoxb-test", signingSecret });
+const app = await createApp({ token: "xoxb-test", signingSecret });
 
 const request = (body: string, sign = true) => {
   const timestamp = String(Math.floor(Date.now() / 1000));
