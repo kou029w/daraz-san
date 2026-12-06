@@ -1,4 +1,4 @@
-import { directMention } from "../slack";
+import { directMention } from "@slack/bolt";
 import random from "./utils/random";
 
 // Description:

@@ -1,33 +1,52 @@
+import { ExpressReceiver } from "@slack/bolt";
 import { createHmac } from "node:crypto";
-import { expect, spyOn, test } from "bun:test";
+import type { AddressInfo } from "node:net";
+import { afterAll, expect, spyOn, test } from "bun:test";
 import { createApp } from "../src/app";
 
 const signingSecret = "test";
 const posts: string[] = [];
-const realFetch = globalThis.fetch;
 
-spyOn(globalThis, "fetch").mockImplementation((async (input: any, init?: any) => {
-  switch (String(input)) {
-    case "https://slack.com/api/auth.test":
-      return Response.json({ ok: true, user_id: "UBOT", bot_id: "BBOT" });
-    case "https://slack.com/api/chat.postMessage":
-      posts.push(JSON.parse(init.body).text);
-      return Response.json({ ok: true });
-    default:
-      return realFetch(input, init);
-  }
-}) as typeof fetch);
+// chat.postMessage の送り先にするモックの Slack API
+const slackApi = Bun.serve({
+  port: 0,
+  async fetch(request) {
+    const params = new URLSearchParams(await request.text());
+    posts.push(params.get("text") ?? "");
+    return Response.json({ ok: true });
+  },
+});
 spyOn(Math, "random").mockReturnValue(0);
 
-const app = await createApp({ token: "xoxb-test", signingSecret });
+const receiver = new ExpressReceiver({
+  signingSecret,
+  endpoints: "/api/slack/events",
+  processBeforeResponse: true,
+});
+await createApp({
+  token: "xoxb-test",
+  botId: "BBOT",
+  botUserId: "UBOT",
+  tokenVerificationEnabled: false,
+  receiver,
+  clientOptions: { slackApiUrl: `${slackApi.url}api/` },
+});
+const server = receiver.app.listen(0);
+await new Promise((resolve) => server.once("listening", resolve));
+const endpoint = `http://localhost:${(server.address() as AddressInfo).port}/api/slack/events`;
+afterAll(() => {
+  server.close();
+  slackApi.stop();
+});
 
 const request = (body: string, sign = true) => {
   const timestamp = String(Math.floor(Date.now() / 1000));
   const hmac = createHmac("sha256", signingSecret).update(`v0:${timestamp}:${body}`);
-  return new Request("https://example.com/api/slack/events", {
+  return fetch(endpoint, {
     method: "POST",
     body,
     headers: {
+      "content-type": "application/json",
       "x-slack-request-timestamp": timestamp,
       "x-slack-signature": sign ? `v0=${hmac.digest("hex")}` : "v0=invalid",
     },
@@ -39,13 +58,13 @@ const isUnchiku = (post: string) => post.startsWith(":nya-n: < 【う・ん・�
 async function send(text: string, { user = "U1", unchiku = false } = {}) {
   posts.length = 0;
   const event = { type: "message", channel: "C1", user, text };
-  const response = await app.handle(request(JSON.stringify({ type: "event_callback", event })));
+  const response = await request(JSON.stringify({ type: "event_callback", event }));
   expect(response.status).toBe(200);
   return posts.filter((post) => unchiku || !isUnchiku(post));
 }
 
 test("署名が正しくなければ 401", async () => {
-  expect((await app.handle(request("{}", false))).status).toBe(401);
+  expect((await request("{}", false)).status).toBe(401);
 });
 
 test("自分の発言には応答しない", async () => {
@@ -117,7 +136,7 @@ test("weather", async () => {
   const [post] = await send("天気");
   const [, image, page] = post.split("\n");
   expect(page).toBe("https://www.tenki.jp/radar/7/34/");
-  expect((await realFetch(image)).headers.get("content-type")).toBe("image/jpeg");
+  expect((await fetch(image)).headers.get("content-type")).toBe("image/jpeg");
 });
 
 test("yakitori", async () => {

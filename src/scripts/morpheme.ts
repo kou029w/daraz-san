@@ -1,4 +1,4 @@
-import { directMention } from "../slack";
+import { directMention } from "@slack/bolt";
 import { makeTokenize, toCSV } from "./utils/morpheme";
 import nyanco from "./utils/nyanco";
 

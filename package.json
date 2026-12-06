@@ -11,6 +11,7 @@
   "license": "MIT",
   "private": true,
   "devDependencies": {
+    "@slack/bolt": "^5.2.0",
     "@types/kuromoji": "^0.1.3",
     "@types/node": "^26.6.11",
     "kuromoji": "^0.1.2"

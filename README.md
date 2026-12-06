@@ -1,6 +1,6 @@
 # だらずさん ⚡
 
-Vercel Functions で動く [だらずさん](https://github.com/daraz-tek/daraz-bot)
+[Bolt](https://github.com/slackapi/bolt-js) で作られた [だらずさん](https://github.com/daraz-tek/daraz-bot)
 
 1. デプロイ
 2. Slack アプリの作成

@@ -1,8 +1,17 @@
+import { ExpressReceiver } from "@slack/bolt";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { createApp } from "../../src/app";
 
-const app = createApp({
-  token: process.env.SLACK_BOT_TOKEN,
-  signingSecret: process.env.SLACK_SIGNING_SECRET,
+const receiver = new ExpressReceiver({
+  signingSecret: process.env.SLACK_SIGNING_SECRET ?? "",
+  endpoints: "/api/slack/events",
+  // サーバーレスでは応答後に処理が中断されうるため、処理完了後に応答する
+  processBeforeResponse: true,
 });
 
-export const POST = async (request: Request) => (await app).handle(request);
+const ready = createApp({ token: process.env.SLACK_BOT_TOKEN, receiver });
+
+export default async (req: IncomingMessage, res: ServerResponse) => {
+  await ready;
+  receiver.app(req, res);
+};
