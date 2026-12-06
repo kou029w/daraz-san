@@ -11,7 +11,26 @@ const receiver = new ExpressReceiver({
 
 const ready = createApp({ token: process.env.SLACK_BOT_TOKEN, receiver });
 
+// 計測用: 応答までの時間と Slack のリトライを記録する
+let requests = 0;
+
 export default async (req: IncomingMessage, res: ServerResponse) => {
+  const start = performance.now();
+  const log = {
+    request: ++requests,
+    sinceBootMs: Math.round(start),
+    retryNum: req.headers["x-slack-retry-num"],
+    retryReason: req.headers["x-slack-retry-reason"],
+    readyMs: 0,
+    totalMs: 0,
+    status: 0,
+  };
+  res.on("finish", () => {
+    log.totalMs = Math.round(performance.now() - start);
+    log.status = res.statusCode;
+    console.log(`slack-timing ${JSON.stringify(log)}`);
+  });
   await ready;
+  log.readyMs = Math.round(performance.now() - start);
   receiver.app(req, res);
 };
