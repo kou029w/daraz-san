@@ -6,9 +6,7 @@ const scriptsDir = path.join(__dirname, "scripts");
 
 export const createApp = async (options: AppOptions) => {
   const app = new App(options);
-  const files: string[] = [];
-  for await (const file of glob(`*${path.extname(__filename)}`, { cwd: scriptsDir })) files.push(file);
-  for (const file of files.sort()) {
+  for await (const file of glob(`*${path.extname(__filename)}`, { cwd: scriptsDir })) {
     const { default: script } = await import(path.join(scriptsDir, file));
     if (Array.isArray(script)) app.message(...(script as [any, any]));
     else if (script instanceof Function) script(app);
