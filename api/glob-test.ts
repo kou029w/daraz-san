@@ -1,7 +1,6 @@
 // 一時的な検証用エンドポイント: node:fs/promises glob と動的インポートがデプロイ先で動くか確かめる
 import { glob } from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 
 const scriptsDir = path.join(__dirname, "../src/scripts");
 
@@ -13,7 +12,7 @@ export const GET = async () => {
   const imports = await Promise.all(
     files.map(async (file) => {
       try {
-        const mod = await import(pathToFileURL(path.join(scriptsDir, file)).href);
+        const mod = await import(path.join(scriptsDir, file));
         const script = mod.default?.default ?? mod.default;
         return { file, ok: true, kind: Array.isArray(script) ? "array" : typeof script };
       } catch (error) {
